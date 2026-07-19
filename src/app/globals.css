@@ -1,26 +1,123 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Zila palette — derived from the brand logo */
+  --color-cream: #f7f1ea;
+  --color-parchment: #fdfaf6;
+  --color-blush: #f0e2d8;
+  --color-blush-deep: #e3cdbf;
+  --color-ink: #37302b;
+  --color-ink-soft: #7a6f66;
+  --color-gold: #8a7a52;
+  --color-gold-light: #b8a87f;
+  --color-gold-pale: #ece3d2;
+  --color-success: #5f7355;
+  --color-danger: #a05252;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-cormorant);
+  --font-display-alt: var(--font-playfair);
+  --font-sans: var(--font-jost);
+  --font-urdu: var(--font-nastaliq);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --tracking-luxe: 0.28em;
+  --tracking-wide2: 0.14em;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.9s ease both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ————— brand motifs ————— */
+
+/* the logo's line · dot · line divider */
+.divider-dot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.divider-dot::before,
+.divider-dot::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-luxe);
+  text-transform: uppercase;
+  color: var(--color-gold);
+  font-weight: 400;
+}
+
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* staggered entrance — apply .fade-up with inline animation-delay */
+.fade-up {
+  animation: var(--animate-fade-up);
+}
+.fade-in {
+  animation: var(--animate-fade-in);
+}
+
+/* product imagery */
+.img-zoom {
+  overflow: hidden;
+}
+.img-zoom img {
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.img-zoom:hover img {
+  transform: scale(1.05);
+}
+
+::selection {
+  background: var(--color-gold-pale);
+  color: var(--color-ink);
 }
