@@ -128,7 +128,8 @@ export function ImageUploader({
       </div>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
       <p className="mt-2 text-xs text-ink-soft">
-        First image is the cover. Files upload to S3 when AWS credentials are configured.
+        First image is the cover. Files upload to cloud storage (R2/S3) when
+        credentials are configured.
       </p>
     </div>
   );

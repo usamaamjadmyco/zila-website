@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "S3 is not configured. Add AWS credentials to .env.local, or paste image URLs directly.",
+          "Image storage is not configured. Add R2 (or AWS S3) credentials to the environment, or paste image URLs directly.",
       },
       { status: 400 },
     );

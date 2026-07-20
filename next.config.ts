@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       ...(s3Host ? [{ protocol: "https" as const, hostname: s3Host }] : []),
       { protocol: "https", hostname: "*.amazonaws.com" },
+      { protocol: "https", hostname: "*.r2.dev" },
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
