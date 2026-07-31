@@ -7,8 +7,9 @@ import { connectDB } from "@/lib/db";
 import { Product } from "@/models/Product";
 import { Category } from "@/models/Category";
 import { Order } from "@/models/Order";
+import { Setting } from "@/models/Setting";
 import { ADMIN_COOKIE, verifySessionToken } from "@/lib/auth";
-import { productSchema, categorySchema } from "@/lib/validators";
+import { productSchema, categorySchema, heroSchema } from "@/lib/validators";
 import { slugify, ORDER_STATUSES, type OrderStatus } from "@/lib/utils";
 
 async function requireAdmin(): Promise<void> {
@@ -118,6 +119,35 @@ export async function deleteCategory(categoryId: string): Promise<void> {
   await Category.findByIdAndDelete(categoryId);
   await Product.updateMany({ category: categoryId }, { $set: { category: null } });
   revalidateStore();
+}
+
+// ——— Appearance ———
+
+export async function saveHeroImages(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireAdmin();
+
+  const raw = {
+    images: String(formData.get("images") ?? "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  };
+  const parsed = heroSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
+  }
+
+  await connectDB();
+  await Setting.findOneAndUpdate(
+    { key: "hero" },
+    { $set: { images: parsed.data.images } },
+    { upsert: true },
+  );
+  revalidateStore();
+  return { error: "" };
 }
 
 // ——— Orders ———

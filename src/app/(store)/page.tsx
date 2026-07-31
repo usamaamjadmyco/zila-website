@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCategories, getProducts } from "@/lib/queries";
+import { getCategories, getProducts, getHeroImages } from "@/lib/queries";
 import { ProductCard } from "@/components/store/product-card";
 
 const CATEGORY_TILES: Record<string, string> = {
@@ -11,10 +11,11 @@ const CATEGORY_TILES: Record<string, string> = {
 };
 
 export default async function HomePage() {
-  const [categories, featured, newArrivals] = await Promise.all([
+  const [categories, featured, newArrivals, heroImages] = await Promise.all([
     getCategories(),
     getProducts({ featured: true, limit: 4 }),
     getProducts({ limit: 8 }),
+    getHeroImages(),
   ]);
 
   return (
@@ -49,27 +50,33 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative h-[420px] sm:h-[520px] fade-in hidden sm:block">
-            <div className="absolute right-0 top-0 w-[62%] aspect-[3/4] border border-gold/40 bg-parchment">
-              <Image
-                src="/products/zila-07.jpg"
-                alt="Zila formals"
-                fill
-                priority
-                sizes="(max-width: 1024px) 60vw, 30vw"
-                className="object-cover p-3"
-              />
+          {heroImages.length > 0 && (
+            <div className="relative h-[420px] sm:h-[520px] fade-in hidden sm:block">
+              {heroImages[0] && (
+                <div className="absolute right-0 top-0 w-[62%] aspect-[3/4] border border-gold/40 bg-parchment">
+                  <Image
+                    src={heroImages[0]}
+                    alt="Zila formals"
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 60vw, 30vw"
+                    className="object-cover p-3"
+                  />
+                </div>
+              )}
+              {heroImages[1] && (
+                <div className="absolute left-0 bottom-0 w-[48%] aspect-[3/4] border border-gold/40 bg-parchment shadow-[24px_24px_60px_rgba(59,52,48,0.12)]">
+                  <Image
+                    src={heroImages[1]}
+                    alt="Zila bridal formals"
+                    fill
+                    sizes="(max-width: 1024px) 45vw, 22vw"
+                    className="object-cover p-3"
+                  />
+                </div>
+              )}
             </div>
-            <div className="absolute left-0 bottom-0 w-[48%] aspect-[3/4] border border-gold/40 bg-parchment shadow-[24px_24px_60px_rgba(59,52,48,0.12)]">
-              <Image
-                src="/products/zila-06.jpg"
-                alt="Zila bridal formals"
-                fill
-                sizes="(max-width: 1024px) 45vw, 22vw"
-                className="object-cover p-3"
-              />
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
