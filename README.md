@@ -1,7 +1,8 @@
 # ZILA — زلہ
 
 E-commerce website for **Zila**, a Pakistani women's clothing brand. Built with
-Next.js (App Router) + TypeScript, MongoDB, and AWS S3.
+Next.js (App Router) + TypeScript, MongoDB, and Cloudflare R2 (or AWS S3) for
+image storage.
 
 ## Features
 
@@ -19,7 +20,7 @@ Next.js (App Router) + TypeScript, MongoDB, and AWS S3.
 - Signed-cookie authentication (single admin via env vars)
 - Dashboard: orders, pending, revenue, products, customers
 - Orders: status filters, detail view with customization measurements, status updates
-- Products: full CRUD with multi-image upload to **AWS S3** (presigned URLs)
+- Products: full CRUD with multi-image upload to **Cloudflare R2 / AWS S3** (presigned URLs)
 - Categories: create/delete
 - Customers: auto-built from orders (order count, total spent)
 
@@ -43,14 +44,40 @@ Any MongoDB works (`MONGODB_URI`). For local development:
 docker run -d --name zila-mongo -p 27017:27017 --restart unless-stopped mongo:7
 ```
 
-### AWS S3 (optional in development)
+### Image storage — Cloudflare R2 (recommended) or AWS S3 (optional in development)
 
-Set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET_NAME`
-to enable image uploads from the admin panel. The bucket needs:
-1. Public read access for the `products/` prefix (or CloudFront in front)
-2. A CORS rule allowing `PUT` from your site origin
+Product images upload from the admin panel directly to S3-compatible storage
+via presigned URLs. Cloudflare R2 is preferred (10 GB free storage, zero egress
+fees); AWS S3 works as a fallback. Env vars for both are in `.env.example` —
+when R2 vars are set, R2 wins.
 
-Without S3 configured, the admin panel still works — paste image URLs directly.
+R2 setup (Cloudflare dashboard):
+
+1. Create a bucket (e.g. `zila-products`) and give it a public URL —
+   Settings → *Public Development URL* (`pub-….r2.dev`, rate-limited, fine for
+   dev) or a custom domain for production → `R2_PUBLIC_URL`
+2. Create an API token with **Object Read & Write** scoped to the bucket →
+   `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`; the account ID shown on the R2
+   overview page is `R2_ACCOUNT_ID`
+3. Add a CORS policy on the bucket (Settings → CORS) so browsers can `PUT` via
+   the presigned URLs — list **every origin the admin panel runs on**, or
+   uploads will fail with a CORS error:
+
+```json
+[
+  {
+    "AllowedOrigins": ["http://localhost:3000", "https://your-app.vercel.app"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["Content-Type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+When deploying, add the same `R2_*` variables to the hosting environment
+(e.g. Vercel → Project Settings → Environment Variables).
+
+Without R2/S3 configured, the admin panel still works — paste image URLs directly.
 Seed data uses local sample photography (free Unsplash images) in
 `public/products/` (`zila-*.jpg`), with branded SVG placeholders as fallbacks.
 

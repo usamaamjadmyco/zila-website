@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/customers", label: "Customers" },
+  { href: "/admin/appearance", label: "Appearance" },
 ];
 
 export function AdminSidebar() {

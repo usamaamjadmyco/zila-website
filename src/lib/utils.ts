@@ -49,6 +49,9 @@ export const DEFAULT_CUSTOMIZATION_FIELDS = [
   "Length (in)",
 ];
 
+/** Fallback hero images shown until the admin saves their own (Appearance page). */
+export const HERO_DEFAULTS = ["/products/zila-07.jpg", "/products/zila-06.jpg"];
+
 export const FREE_SHIPPING_THRESHOLD = 7500;
 export const SHIPPING_FEE = 250;
 

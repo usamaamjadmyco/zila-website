@@ -1,13 +1,21 @@
 import { connectDB } from "./db";
 import { Product } from "@/models/Product";
 import { Category } from "@/models/Category";
-import { serialize } from "./utils";
+import { Setting } from "@/models/Setting";
+import { serialize, HERO_DEFAULTS } from "./utils";
 import type { CategoryDTO, ProductDTO } from "./types";
 
 export async function getCategories(): Promise<CategoryDTO[]> {
   await connectDB();
   const docs = await Category.find().sort({ name: 1 }).lean();
   return serialize<CategoryDTO[]>(docs);
+}
+
+/** Hero images for the homepage; falls back to the bundled defaults until the admin saves their own. */
+export async function getHeroImages(): Promise<string[]> {
+  await connectDB();
+  const doc = await Setting.findOne({ key: "hero" }).lean();
+  return doc ? doc.images : HERO_DEFAULTS;
 }
 
 export async function getProducts(opts?: {
