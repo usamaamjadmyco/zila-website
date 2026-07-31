@@ -41,6 +41,14 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const PRODUCT_SIZES = ["XS", "S", "M", "L", "XL"] as const;
 
+/** Default Made-to-Measure fields offered on products unless the admin customises them. */
+export const DEFAULT_CUSTOMIZATION_FIELDS = [
+  "Bust (in)",
+  "Waist (in)",
+  "Hip (in)",
+  "Length (in)",
+];
+
 /** Fallback hero images shown until the admin saves their own (Appearance page). */
 export const HERO_DEFAULTS = ["/products/zila-07.jpg", "/products/zila-06.jpg"];
 

@@ -2,10 +2,15 @@ import { z } from "zod";
 
 export const customizationSchema = z
   .object({
-    bust: z.string().max(20).optional().or(z.literal("")),
-    waist: z.string().max(20).optional().or(z.literal("")),
-    hip: z.string().max(20).optional().or(z.literal("")),
-    length: z.string().max(20).optional().or(z.literal("")),
+    measurements: z
+      .array(
+        z.object({
+          label: z.string().min(1).max(40),
+          value: z.string().max(20),
+        }),
+      )
+      .max(10)
+      .optional(),
     instructions: z.string().max(1000).optional().or(z.literal("")),
   })
   .optional();
@@ -49,6 +54,9 @@ export const productSchema = z.object({
   sizes: z.array(z.string()),
   fabric: z.string().max(120).optional().or(z.literal("")),
   details: z.array(z.string().max(200)),
+  customizationFields: z
+    .array(z.string().min(1).max(40))
+    .max(10, "At most 10 measurement fields"),
   featured: z.boolean(),
   inStock: z.boolean(),
 });
@@ -68,3 +76,17 @@ export const loginSchema = z.object({
   email: z.string().email("Enter a valid email"),
   password: z.string().min(1, "Enter your password"),
 });
+
+export const resetRequestSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, "Password must be at least 8 characters").max(100),
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, {
+    message: "Passwords do not match",
+    path: ["confirm"],
+  });

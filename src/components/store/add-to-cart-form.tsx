@@ -3,41 +3,43 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./cart-context";
-import { cn } from "@/lib/utils";
+import { cn, DEFAULT_CUSTOMIZATION_FIELDS } from "@/lib/utils";
 import type { Customization, ProductDTO } from "@/lib/types";
 import { hasCustomization } from "@/lib/types";
-
-const EMPTY_CUSTOM: Customization = {
-  bust: "",
-  waist: "",
-  hip: "",
-  length: "",
-  instructions: "",
-};
-
-const MEASUREMENTS: Array<{ key: keyof Customization; label: string }> = [
-  { key: "bust", label: "Bust (in)" },
-  { key: "waist", label: "Waist (in)" },
-  { key: "hip", label: "Hip (in)" },
-  { key: "length", label: "Length (in)" },
-];
 
 export function AddToCartForm({ product }: { product: ProductDTO }) {
   const { addItem } = useCart();
   const [size, setSize] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [customOpen, setCustomOpen] = useState(false);
-  const [custom, setCustom] = useState<Customization>(EMPTY_CUSTOM);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [instructions, setInstructions] = useState("");
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
 
   const needsSize = product.sizes.length > 0;
+  // Legacy products (created before per-product fields) fall back to the
+  // standard set; an explicitly saved empty list disables Made-to-Measure.
+  const fields = product.customizationFields ?? DEFAULT_CUSTOMIZATION_FIELDS;
+  const customizable = fields.length > 0;
+
+  const custom: Customization = {
+    measurements: fields
+      .map((label) => ({ label, value: (values[label] ?? "").trim() }))
+      .filter((m) => m.value),
+    instructions: instructions.trim(),
+  };
   const customProvided = hasCustomization(custom);
+  const useCustom = customizable && customOpen && customProvided;
 
   function handleAdd() {
     setError("");
-    if (needsSize && !size && !(customOpen && customProvided)) {
-      setError("Please select a size — or add your custom measurements below.");
+    if (needsSize && !size && !useCustom) {
+      setError(
+        customizable
+          ? "Please select a size — or add your custom measurements below."
+          : "Please select a size.",
+      );
       return;
     }
     addItem({
@@ -47,8 +49,8 @@ export function AddToCartForm({ product }: { product: ProductDTO }) {
       price: product.price,
       image: product.images[0] ?? "/products/cream.svg",
       quantity,
-      size: customOpen && customProvided ? "" : size,
-      customization: customOpen && customProvided ? custom : undefined,
+      size: useCustom ? "" : size,
+      customization: useCustom ? custom : undefined,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 3500);
@@ -67,7 +69,7 @@ export function AddToCartForm({ product }: { product: ProductDTO }) {
                 key={s}
                 type="button"
                 onClick={() => setSize(size === s ? "" : s)}
-                disabled={customOpen && customProvided}
+                disabled={useCustom}
                 className={cn(
                   "w-12 h-12 border text-sm transition-colors disabled:opacity-35",
                   size === s
@@ -83,68 +85,68 @@ export function AddToCartForm({ product }: { product: ProductDTO }) {
       )}
 
       {/* ——— Customization ——— */}
-      <div className="mt-7 border border-gold/40 bg-gold-pale/40">
-        <button
-          type="button"
-          onClick={() => setCustomOpen(!customOpen)}
-          className="w-full flex items-center justify-between px-5 py-4 text-left"
-        >
-          <span>
-            <span className="block text-[11px] tracking-[0.2em] uppercase text-gold">
-              Made to Measure
-            </span>
-            <span className="block mt-1 text-sm text-ink-soft">
-              Custom size or special customization? Tell us here.
-            </span>
-          </span>
-          <span className="font-display text-2xl text-gold leading-none">
-            {customOpen ? "−" : "+"}
-          </span>
-        </button>
-
-        {customOpen && (
-          <div className="px-5 pb-5">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {MEASUREMENTS.map((m) => (
-                <label key={m.key} className="block">
-                  <span className="text-[10px] tracking-[0.15em] uppercase text-ink-soft">
-                    {m.label}
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={custom[m.key] ?? ""}
-                    onChange={(e) =>
-                      setCustom({ ...custom, [m.key]: e.target.value })
-                    }
-                    placeholder="—"
-                    className="mt-1 w-full border border-blush-deep bg-parchment px-3 py-2.5 text-sm focus:border-gold focus:outline-none"
-                  />
-                </label>
-              ))}
-            </div>
-            <label className="block mt-3">
-              <span className="text-[10px] tracking-[0.15em] uppercase text-ink-soft">
-                Special instructions
+      {customizable && (
+        <div className="mt-7 border border-gold/40 bg-gold-pale/40">
+          <button
+            type="button"
+            onClick={() => setCustomOpen(!customOpen)}
+            className="w-full flex items-center justify-between px-5 py-4 text-left"
+          >
+            <span>
+              <span className="block text-[11px] tracking-[0.2em] uppercase text-gold">
+                Made to Measure
               </span>
-              <textarea
-                value={custom.instructions ?? ""}
-                onChange={(e) =>
-                  setCustom({ ...custom, instructions: e.target.value })
-                }
-                rows={3}
-                placeholder="e.g. full sleeves, higher neckline, add matching dupatta…"
-                className="mt-1 w-full border border-blush-deep bg-parchment px-3 py-2.5 text-sm focus:border-gold focus:outline-none resize-none"
-              />
-            </label>
-            {customProvided && (
-              <p className="mt-2 text-xs text-gold">
-                ✓ This piece will be tailored to your details.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+              <span className="block mt-1 text-sm text-ink-soft">
+                Custom size or special customization? Tell us here.
+              </span>
+            </span>
+            <span className="font-display text-2xl text-gold leading-none">
+              {customOpen ? "−" : "+"}
+            </span>
+          </button>
+
+          {customOpen && (
+            <div className="px-5 pb-5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {fields.map((label) => (
+                  <label key={label} className="block">
+                    <span className="text-[10px] tracking-[0.15em] uppercase text-ink-soft">
+                      {label}
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      value={values[label] ?? ""}
+                      onChange={(e) =>
+                        setValues({ ...values, [label]: e.target.value })
+                      }
+                      placeholder="—"
+                      className="mt-1 w-full border border-blush-deep bg-parchment px-3 py-2.5 text-sm focus:border-gold focus:outline-none"
+                    />
+                  </label>
+                ))}
+              </div>
+              <label className="block mt-3">
+                <span className="text-[10px] tracking-[0.15em] uppercase text-ink-soft">
+                  Special instructions
+                </span>
+                <textarea
+                  value={instructions}
+                  onChange={(e) => setInstructions(e.target.value)}
+                  rows={3}
+                  placeholder="e.g. full sleeves, higher neckline, add matching dupatta…"
+                  className="mt-1 w-full border border-blush-deep bg-parchment px-3 py-2.5 text-sm focus:border-gold focus:outline-none resize-none"
+                />
+              </label>
+              {customProvided && (
+                <p className="mt-2 text-xs text-gold">
+                  ✓ This piece will be tailored to your details.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ——— Quantity + CTA ——— */}
       <div className="mt-7 flex items-stretch gap-3">

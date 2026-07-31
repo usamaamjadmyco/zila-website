@@ -6,7 +6,7 @@ import { getOrderById } from "@/lib/admin-queries";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { formatPrice, formatDate } from "@/lib/utils";
-import { hasCustomization } from "@/lib/types";
+import { customizationEntries, hasCustomization } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Order Detail" };
 export const dynamic = "force-dynamic";
@@ -92,18 +92,12 @@ export default async function AdminOrderDetailPage({
                         ✂ Made to Measure — Customization
                       </p>
                       <dl className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                        {custom?.bust && (
-                          <div><dt className="text-ink-soft">Bust</dt><dd className="text-ink">{custom.bust}&quot;</dd></div>
-                        )}
-                        {custom?.waist && (
-                          <div><dt className="text-ink-soft">Waist</dt><dd className="text-ink">{custom.waist}&quot;</dd></div>
-                        )}
-                        {custom?.hip && (
-                          <div><dt className="text-ink-soft">Hip</dt><dd className="text-ink">{custom.hip}&quot;</dd></div>
-                        )}
-                        {custom?.length && (
-                          <div><dt className="text-ink-soft">Length</dt><dd className="text-ink">{custom.length}&quot;</dd></div>
-                        )}
+                        {customizationEntries(custom).map((m) => (
+                          <div key={m.label}>
+                            <dt className="text-ink-soft">{m.label}</dt>
+                            <dd className="text-ink">{m.value}</dd>
+                          </div>
+                        ))}
                       </dl>
                       {custom?.instructions && (
                         <p className="mt-2 text-xs text-ink leading-relaxed">

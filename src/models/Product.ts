@@ -1,4 +1,5 @@
 import { Schema, model, models, type Model, type InferSchemaType } from "mongoose";
+import { DEFAULT_CUSTOMIZATION_FIELDS } from "@/lib/utils";
 
 const ProductSchema = new Schema(
   {
@@ -12,6 +13,8 @@ const ProductSchema = new Schema(
     sizes: { type: [String], default: [] },
     fabric: { type: String, default: "" },
     details: { type: [String], default: [] },
+    // Made-to-Measure field labels; empty array disables customization for the product.
+    customizationFields: { type: [String], default: () => [...DEFAULT_CUSTOMIZATION_FIELDS] },
     featured: { type: Boolean, default: false },
     inStock: { type: Boolean, default: true },
   },

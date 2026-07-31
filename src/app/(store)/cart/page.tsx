@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart, lineKey } from "@/components/store/cart-context";
 import { formatPrice, shippingFor, FREE_SHIPPING_THRESHOLD } from "@/lib/utils";
-import { hasCustomization } from "@/lib/types";
+import { customizationEntries, hasCustomization } from "@/lib/types";
 
 export default function CartPage() {
   const { items, hydrated, removeItem, updateQuantity, subtotal } = useCart();
@@ -83,13 +83,8 @@ export default function CartPage() {
                         Made to Measure
                       </p>
                       <p className="text-xs text-ink-soft mt-0.5">
-                        {[
-                          item.customization?.bust && `Bust ${item.customization.bust}"`,
-                          item.customization?.waist && `Waist ${item.customization.waist}"`,
-                          item.customization?.hip && `Hip ${item.customization.hip}"`,
-                          item.customization?.length && `Length ${item.customization.length}"`,
-                        ]
-                          .filter(Boolean)
+                        {customizationEntries(item.customization)
+                          .map((m) => `${m.label}: ${m.value}`)
                           .join(" · ") || "Custom instructions added"}
                       </p>
                     </div>
