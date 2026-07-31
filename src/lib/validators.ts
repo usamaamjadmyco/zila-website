@@ -58,6 +58,12 @@ export const categorySchema = z.object({
   name: z.string().min(2, "Name is required").max(80),
 });
 
+export const heroSchema = z.object({
+  images: z
+    .array(z.string().min(1))
+    .max(2, "The hero section fits at most 2 images"),
+});
+
 export const loginSchema = z.object({
   email: z.string().email("Enter a valid email"),
   password: z.string().min(1, "Enter your password"),
