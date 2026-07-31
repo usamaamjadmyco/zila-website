@@ -8,6 +8,11 @@ import { nextOrderNumber } from "@/models/Counter";
 import { checkoutSchema } from "@/lib/validators";
 import { shippingFor } from "@/lib/utils";
 import { hasCustomization } from "@/lib/types";
+import {
+  isMailConfigured,
+  sendNewOrderNotification,
+  sendOrderConfirmationEmail,
+} from "@/lib/mailer";
 
 export type PlaceOrderResult =
   | { ok: true; orderNumber: string }
@@ -89,6 +94,43 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       },
       { upsert: true },
     );
+
+    // Emails are best-effort: a mail failure must never fail a placed order.
+    if (isMailConfigured()) {
+      const emailPayload = {
+        orderNumber,
+        customer: {
+          name: data.name,
+          phone: data.phone,
+          email: data.email ?? "",
+          address: data.address,
+          city: data.city,
+        },
+        items: items.map((i) => ({
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+          size: i.size,
+          customization: i.customization,
+        })),
+        subtotal,
+        shippingFee,
+        total,
+        note: data.note ?? "",
+      };
+      if (emailPayload.customer.email) {
+        try {
+          await sendOrderConfirmationEmail(emailPayload);
+        } catch (err) {
+          console.error("Order confirmation email failed:", err);
+        }
+      }
+      try {
+        await sendNewOrderNotification(emailPayload);
+      } catch (err) {
+        console.error("New order notification failed:", err);
+      }
+    }
 
     return { ok: true, orderNumber };
   } catch (err) {

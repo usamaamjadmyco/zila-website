@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import { saveProduct, type ActionState } from "@/actions/admin";
 import { ImageUploader } from "./image-uploader";
-import { PRODUCT_SIZES } from "@/lib/utils";
+import { CustomizationFieldsEditor } from "./customization-fields-editor";
+import { PRODUCT_SIZES, DEFAULT_CUSTOMIZATION_FIELDS } from "@/lib/utils";
 import type { CategoryDTO, ProductDTO } from "@/lib/types";
 
 const inputClass =
@@ -127,6 +128,16 @@ export function ProductForm({
           <span className="text-xs text-ink-soft self-center">
             (leave unchecked for unstitched fabric)
           </span>
+        </div>
+      </div>
+
+      <div>
+        <span className={labelClass}>Made-to-Measure Fields</span>
+        <div className="mt-2">
+          <CustomizationFieldsEditor
+            name="customizationFields"
+            initial={product?.customizationFields ?? DEFAULT_CUSTOMIZATION_FIELDS}
+          />
         </div>
       </div>
 

@@ -53,6 +53,10 @@ export async function saveProduct(
       .split("\n")
       .map((s) => s.trim())
       .filter(Boolean),
+    customizationFields: String(formData.get("customizationFields") ?? "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean),
     featured: formData.get("featured") === "on",
     inStock: formData.get("inStock") === "on",
   };

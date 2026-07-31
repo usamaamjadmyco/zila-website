@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { login, type LoginState } from "@/actions/auth";
+import { PasswordInput } from "@/components/admin/password-input";
 
 const initialState: LoginState = { error: "" };
 
@@ -33,13 +35,7 @@ export default function AdminLoginPage() {
           </label>
           <label className="block">
             <span className="text-[11px] tracking-[0.18em] uppercase text-ink-soft">Password</span>
-            <input
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              className="mt-1.5 w-full border border-blush-deep bg-cream px-4 py-3 text-sm focus:border-gold focus:outline-none"
-            />
+            <PasswordInput name="password" autoComplete="current-password" />
           </label>
 
           {state.error && <p className="text-sm text-danger">{state.error}</p>}
@@ -51,6 +47,14 @@ export default function AdminLoginPage() {
           >
             {pending ? "Signing in…" : "Sign In"}
           </button>
+          <p className="text-center">
+            <Link
+              href="/admin/forgot-password"
+              className="text-xs tracking-[0.15em] uppercase text-ink-soft hover:text-gold"
+            >
+              Forgot password?
+            </Link>
+          </p>
         </form>
       </div>
     </div>

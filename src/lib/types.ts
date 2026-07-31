@@ -20,17 +20,47 @@ export interface ProductDTO {
   sizes: string[];
   fabric?: string;
   details: string[];
+  customizationFields?: string[];
   featured: boolean;
   inStock: boolean;
   createdAt: string;
 }
 
+export interface MeasurementEntry {
+  label: string;
+  value: string;
+}
+
 export interface Customization {
+  measurements?: MeasurementEntry[];
+  instructions?: string;
+  /** Legacy fixed-field shape from orders placed before per-product fields. */
   bust?: string;
   waist?: string;
   hip?: string;
   length?: string;
-  instructions?: string;
+}
+
+/** Normalised measurement list from either the current or the legacy shape. */
+export function customizationEntries(c?: Customization | null): MeasurementEntry[] {
+  if (!c) return [];
+  if (c.measurements && c.measurements.length > 0) {
+    return c.measurements.filter((m) => m.value);
+  }
+  return (
+    [
+      ["Bust", c.bust],
+      ["Waist", c.waist],
+      ["Hip", c.hip],
+      ["Length", c.length],
+    ] as Array<[string, string | undefined]>
+  )
+    .filter(([, value]) => value)
+    .map(([label, value]) => ({ label, value: value as string }));
+}
+
+export function hasCustomization(c?: Customization | null): boolean {
+  return customizationEntries(c).length > 0 || Boolean(c?.instructions);
 }
 
 export interface CartItem {
@@ -84,9 +114,4 @@ export interface CustomerDTO {
   ordersCount: number;
   totalSpent: number;
   createdAt: string;
-}
-
-export function hasCustomization(c?: Customization | null): boolean {
-  if (!c) return false;
-  return Boolean(c.bust || c.waist || c.hip || c.length || c.instructions);
 }

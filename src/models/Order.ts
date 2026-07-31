@@ -1,12 +1,17 @@
 import { Schema, model, models, type Model, type InferSchemaType } from "mongoose";
 import { ORDER_STATUSES } from "@/lib/utils";
 
+const MeasurementSchema = new Schema(
+  {
+    label: { type: String, required: true },
+    value: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 const CustomizationSchema = new Schema(
   {
-    bust: String,
-    waist: String,
-    hip: String,
-    length: String,
+    measurements: { type: [MeasurementSchema], default: [] },
     instructions: String,
   },
   { _id: false },
