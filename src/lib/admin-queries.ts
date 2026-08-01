@@ -46,7 +46,7 @@ export async function getOrderById(id: string): Promise<OrderDTO | null> {
 
 export async function getAdminProducts(): Promise<ProductDTO[]> {
   await connectDB();
-  const docs = await Product.find().sort({ createdAt: -1 }).populate("category").lean();
+  const docs = await Product.find().sort({ sortOrder: 1, createdAt: -1 }).populate("category").lean();
   return serialize<ProductDTO[]>(docs);
 }
 

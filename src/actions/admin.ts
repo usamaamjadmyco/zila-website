@@ -84,10 +84,31 @@ export async function saveProduct(
   if (productId) {
     await Product.findByIdAndUpdate(productId, { $set: data });
   } else {
-    await Product.create(data);
+    // Append new products at the end of the manual order instead of the top.
+    const last = await Product.findOne().sort({ sortOrder: -1 }).select("sortOrder").lean();
+    await Product.create({ ...data, sortOrder: (last?.sortOrder ?? 0) + 1 });
   }
   revalidateStore();
   redirect("/admin/products");
+}
+
+export async function reorderProducts(orderedIds: string[]): Promise<void> {
+  await requireAdmin();
+  if (
+    !Array.isArray(orderedIds) ||
+    orderedIds.length === 0 ||
+    orderedIds.length > 500 ||
+    !orderedIds.every((id) => typeof id === "string" && /^[a-f0-9]{24}$/i.test(id))
+  ) {
+    return;
+  }
+  await connectDB();
+  await Product.bulkWrite(
+    orderedIds.map((id, index) => ({
+      updateOne: { filter: { _id: id }, update: { $set: { sortOrder: index } } },
+    })),
+  );
+  revalidateStore();
 }
 
 export async function deleteProduct(productId: string): Promise<void> {

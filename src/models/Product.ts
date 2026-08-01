@@ -15,6 +15,8 @@ const ProductSchema = new Schema(
     details: { type: [String], default: [] },
     // Made-to-Measure field labels; empty array disables customization for the product.
     customizationFields: { type: [String], default: () => [...DEFAULT_CUSTOMIZATION_FIELDS] },
+    // Manual storefront position (admin drag & drop); null = not yet ordered.
+    sortOrder: { type: Number, default: null },
     featured: { type: Boolean, default: false },
     inStock: { type: Boolean, default: true },
   },

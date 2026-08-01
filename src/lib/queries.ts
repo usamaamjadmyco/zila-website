@@ -31,7 +31,7 @@ export async function getProducts(opts?: {
     if (!category) return [];
     filter.category = category._id;
   }
-  let query = Product.find(filter).sort({ createdAt: -1 }).populate("category");
+  let query = Product.find(filter).sort({ sortOrder: 1, createdAt: -1 }).populate("category");
   if (opts?.limit) query = query.limit(opts.limit);
   const docs = await query.lean();
   return serialize<ProductDTO[]>(docs);

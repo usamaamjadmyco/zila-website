@@ -21,6 +21,7 @@ export interface ProductDTO {
   fabric?: string;
   details: string[];
   customizationFields?: string[];
+  sortOrder?: number | null;
   featured: boolean;
   inStock: boolean;
   createdAt: string;
